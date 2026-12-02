@@ -1,0 +1,63 @@
+{
+  "_readme": "Edit this file to change what LabPrivacy does. true = do it. Re-run Install after editing (or wait for the next automatic run).",
+
+  "telemetry": true,
+  "adsAndSuggestions": true,
+  "copilotAndRecall": true,
+  "bingInStartSearch": true,
+  "widgets": true,
+  "edgePolicies": true,
+  "gameDvrBackgroundRecording": true,
+  "locationForApps": true,
+  "stopOneDrive": true,
+
+  "_windowsUpdate": "Security updates keep coming. This only stops surprise reboots, stops Windows Update from replacing your NVIDIA driver, and delays the big yearly feature updates (those are what bring the junk back).",
+  "windowsUpdateTweaks": true,
+  "featureUpdateDelayDays": 180,
+
+  "_defender": "Defender stays ON. neverSendSamples stops it uploading your files to Microsoft. cloudLookups=false is NOT recommended: it is how Defender catches brand-new malware (it sends file fingerprints, not files).",
+  "defenderNeverSendSamples": true,
+  "defenderCloudLookups": true,
+  "defenderSkipFolders": [],
+
+  "_apps": "Apps removed for every user. Store, winget (App Installer), Xbox, Photos, Calculator, Notepad, Terminal, Paint, Snipping Tool, Media Player and the NVIDIA/Realtek apps are never touched.",
+  "removeApps": [
+    "Microsoft.BingNews",
+    "Microsoft.BingWeather",
+    "Microsoft.BingSearch",
+    "Microsoft.Copilot",
+    "Microsoft.Windows.Ai.Copilot.Provider",
+    "Microsoft.549981C3F5F10",
+    "Microsoft.GetHelp",
+    "Microsoft.Getstarted",
+    "Microsoft.MicrosoftOfficeHub",
+    "Microsoft.Office.OneNote",
+    "Microsoft.OutlookForWindows",
+    "microsoft.windowscommunicationsapps",
+    "Microsoft.MicrosoftSolitaireCollection",
+    "Microsoft.People",
+    "Microsoft.PowerAutomateDesktop",
+    "Microsoft.Todos",
+    "Microsoft.WindowsFeedbackHub",
+    "Microsoft.WindowsMaps",
+    "Microsoft.ZuneVideo",
+    "Microsoft.YourPhone",
+    "MicrosoftWindows.CrossDevice",
+    "Microsoft.SkypeApp",
+    "Microsoft.MixedReality.Portal",
+    "Microsoft.Microsoft3DViewer",
+    "Microsoft.Wallet",
+    "Microsoft.Windows.DevHome",
+    "MicrosoftCorporationII.QuickAssist",
+    "MicrosoftTeams",
+    "MSTeams",
+    "Clipchamp.Clipchamp",
+    "MicrosoftWindows.Client.WebExperience"
+  ],
+
+  "removeXboxApps": false,
+  "_removeXboxApps": "Leave false if you ever play Game Pass or Xbox-linked games (some Steam games sign in through Xbox too).",
+
+  "ntfyUrl": "",
+  "_ntfyUrl": "Optional. Put your ntfy topic URL here (like https://ntfy.sh/your-secret-topic) and you get a phone ping whenever Windows undid something."
+}
