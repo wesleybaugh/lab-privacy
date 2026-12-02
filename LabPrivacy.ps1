@@ -1,6 +1,6 @@
 #Requires -Version 5.1
 <#
-  LabPrivacy 1.0.1  -  strips Windows telemetry, ads and bloat, and puts it back
+  LabPrivacy 1.0.2  -  strips Windows telemetry, ads and bloat, and puts it back
   when Windows undoes it. Plain PowerShell: no downloads, no closed tools,
   nothing hidden. Every change is listed in this file.
 
@@ -23,7 +23,7 @@ param(
   [ValidateSet('Work', '4090', 'Other')][string]$Pc = ''
 )
 
-$Version  = '1.0.1'
+$Version  = '1.0.2'
 $Base     = Join-Path $env:ProgramData 'LabPrivacy'
 $TaskName = 'LabPrivacy'
 $StateFile  = Join-Path $Base 'backup.json'
@@ -73,7 +73,7 @@ function Write-Log([string]$Kind, [string]$Msg) {
 function Read-Json($Path) { try { return (Get-Content -LiteralPath $Path -Raw -ErrorAction Stop | ConvertFrom-Json) } catch { return $null } }
 
 $SettingsPath = Join-Path $Base 'settings.json'
-if ($Mode -eq 'Install' -or -not (Test-Path $SettingsPath)) { $SettingsPath = Join-Path $PSScriptRoot 'settings.json' }
+if (-not (Test-Path $SettingsPath)) { $SettingsPath = Join-Path $PSScriptRoot 'settings.json' }   # an installed settings.json (your edits) always wins
 $S = Read-Json $SettingsPath
 if (-not $S) { Write-Host "Can't read settings.json next to the script ($SettingsPath)." -ForegroundColor Red; exit 1 }
 
@@ -325,6 +325,7 @@ if ($S.windowsUpdateTweaks) {
 # OneDrive: only stopped if no one's Desktop/Documents/Pictures live inside OneDrive.
 if ($S.stopOneDrive) {
   if ($Hives.Count -gt 0) {
+    $OneDriveKfm = $false   # re-check every time, so moving the folders out of OneDrive is noticed
     foreach ($sid in $Hives) {
       foreach ($n in @('Desktop', 'Personal', 'My Pictures')) {
         $v = Get-RegValue "HKU:\$sid\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders" $n
@@ -402,10 +403,10 @@ if ($Mode -eq 'Install') {
   & icacls.exe $Base /inheritance:r /grant:r '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' | Out-Null
   $src = (Resolve-Path $PSScriptRoot).Path.TrimEnd('\'); $dst = (Resolve-Path $Base).Path.TrimEnd('\')
   if ($src -ne $dst) {
-    $oldSettings = Join-Path $Base 'settings.json'
-    if (Test-Path $oldSettings) { Copy-Item $oldSettings (Join-Path $Base 'settings.old.json') -Force }
     Copy-Item -LiteralPath $PSCommandPath -Destination (Join-Path $Base 'LabPrivacy.ps1') -Force
-    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'settings.json') -Destination (Join-Path $Base 'settings.json') -Force
+    $installed = Join-Path $Base 'settings.json'
+    if (-not (Test-Path $installed)) { Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'settings.json') -Destination $installed -Force }
+    else { Write-Log 'INFO' "Kept your settings in $installed (delete it first to start from the kit's settings)." }
   }
   Write-Log 'INFO' "LabPrivacy $Version install on $env:COMPUTERNAME ($Pc PC)"
   if (-not $State) {
